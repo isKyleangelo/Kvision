@@ -1,0 +1,53 @@
+{
+  "intro": "Seven laboratory exercises in one Streamlit application. The report follows the numbered handout filenames; Lab 6 follows its body and uses YOLO11n, despite the older model name in the filename.",
+  "labs": [
+    {
+      "procedure": "Use the generated textured card. Inspect pixel (65, 65), set BGR to (25, 70, 255), crop x=20:220 and y=30:170 (ends exclusive), resize to 220 × 140, then compare a 90° clockwise rotation. Crop, resize and rotation each use the edited image.",
+      "analysis": "An image is an H × W array or an H × W × C array; array indexing is [y, x]. OpenCV uses BGR while the browser uses RGB. Grayscale stores one perceptually weighted intensity. A single pixel is hard to see at page scale; the ring locates it and nearest-neighbor zoom preserves its individual value. Practical uses include cropping a barcode and rotating a document before OCR.",
+      "conclusion": "View and transform the same data without confusing spatial axes, channel ordering or the effects of resampling."
+    },
+    {
+      "procedure": "Convert to grayscale and apply a 3 × 3 Gaussian blur. Compute signed 64-bit Sobel derivatives with 3 × 3 kernels and combine as sqrt(dx² + dy²). Apply Canny to the same blurred image at 100/200. Scale Sobel only for display.",
+      "analysis": "Sobel gives continuously graded responses, including broader transitions around boundaries. Canny suppresses non-maximal responses and links weak edges to strong ones, leaving thinner binary outlines. With the default thresholds, faint texture may still contribute to Sobel but disappear from Canny.",
+      "conclusion": "Sobel measures change; Canny selects connected boundary candidates."
+    },
+    {
+      "procedure": "Use the low-contrast version of the generated card. Adjust the Y channel in YCrCb; preserve chroma and convert back to BGR. Compare global equalization, a 2nd–98th percentile stretch, and CLAHE (clip limit 2; 8 × 8 tiles). Histograms show working luma, not the luma after color-gamut clipping.",
+      "analysis": "Equalization uses the cumulative intensity histogram to redistribute common levels and reveal distinctions hidden in a compressed tonal range. Linear stretching keeps a proportional relation between the endpoints but clips outliers. CLAHE clips and redistributes tile histograms and interpolates between tiles; it enhances local detail under uneven lighting but can make noise more visible. Global remapping can make broad textured regions harsh or saturate colors on conversion. A practical application is improving document legibility before thresholding under uneven illumination.",
+      "conclusion": "Compare both the picture and its histogram: a wide distribution alone does not guarantee useful detail."
+    },
+    {
+      "procedure": "Match the generated card to a copy rotated 17° and scaled to 0.91. Use Hessian threshold 400 and toggle Upright for a separate trial. Extract descriptors on both views, match with BFMatcher and a 0.75 nearest-neighbor ratio, and visualize rich keypoint size/orientation. Timing excludes detector construction and drawing.",
+      "analysis": "SURF raises the Hessian determinant response required to accept a point as the threshold increases. Its floating-point descriptor summarizes local Haar-wavelet responses for matching across views; upright mode skips orientation to save work but is less suited to rotated images. SIFT uses gradient-orientation distributions; SURF uses integral-image box filters and wavelets; both use L2 for these floating descriptors. ORB uses FAST and rotated binary BRIEF with Hamming distance. Its binary matches are cheap, but stability and speed should be measured, not assumed.",
+      "conclusion": "Counts and timings describe the same input pair; counts alone do not establish geometric correctness."
+    },
+    {
+      "procedure": "Fetch LFW (at least 70 images/person, resize 0.4). Split 80/20 with random_state 42; fit 150-component randomized whitened PCA on training only. Transform both sets and fit an RBF SVC with balanced classes. Compute full training-only PCA separately to locate 90%.",
+      "analysis": "PC1 is the direction of maximum centered variance; PC2 is the largest remaining orthogonal direction. Centering prevents the mean face from dominating this comparison. Whitening divides centered scores by the component standard deviation, giving approximately unit training variance. This prevents high-variance components from automatically dominating RBF distances, but can also amplify low-variance noise. Fewer features reduce storage and model cost; keeping 100 of 1,000 dimensions may discard subtle identity cues or texture. A classifier learns to distinguish identities from projection coefficients instead of full pixel arrays.",
+      "conclusion": "Held-out performance measures classification; explained variance measures signal retention and is not a measure of identity accuracy."
+    },
+    {
+      "procedure": "Run YOLO11n on the Ultralytics bus photo and a video made by shifting frames of the same photo. Set confidence to 0.25. For custom data, generate original circles and squares with deterministic, disjoint seeds (32 train, 8 validation, 8 test) and normalized YOLO boxes. Fine-tune from yolo11n.pt; the handout target is 100 epochs at 640 pixels.",
+      "analysis": "Classification outputs a label for an entire image, such as “bus.” Detection can instead locate one bus and multiple people, with a separate box, class and confidence for each. Precision measures the share of predicted detections that are correct; recall measures coverage of annotated objects. mAP averages precision over recall and classes at specified IoU criteria. A synthetic smoke test verifies the training and evaluation path, not performance on real scenes.",
+      "conclusion": "Pretrained COCO classes and the custom shape classes are different tasks and must be evaluated separately."
+    },
+    {
+      "procedure": "Use the generated touching disks. Run Otsu, adaptive thresholding (41-pixel window, C = -6), fixed-range 4-connected growing at (145, 125) with tolerance 25, watershed with distance fraction 0.82, and Canny (45/110) followed by 3 × 3 closing and external contour fill. Run DeepLabV3 separately on the bus photograph.",
+      "analysis": "Thresholding is fast for high-contrast inspection masks but a global cutoff struggles with shading; adaptive thresholding can respond to shading yet lose large uniform interiors. Region growing uses seed connectivity and tolerances to isolate a selected area; bounds may leak or fragment. Watershed separates touching particles given reliable seeds but can over-segment. Edge contours follow visible outlines and suit well-defined silhouettes but break on noisy or incomplete boundaries. Semantic segmentation adds object class context for scene understanding but costs more and is limited to learned classes; it does not separate same-class instances.",
+      "conclusion": "Binary IoU compares the foreground union only; watershed instance separation is judged separately. No semantic IoU is reported without a compatible pixel annotation."
+    }
+  ],
+  "surf_answers": [
+    ["What does the Hessian threshold change?", "SURF approximates the determinant of the Hessian at each scale. Raising the threshold rejects more weak responses and generally reduces the number of keypoints. Lowering it accepts weaker structures and may add noise or ambiguous matches."],
+    ["Why are SURF descriptors important?", "They summarize horizontal and vertical Haar-wavelet responses in a neighborhood. Matching descriptors lets us find corresponding local structures across views rather than match the same pixel coordinates. Upright SURF skips orientation normalization and is less rotation-tolerant."],
+    ["How do SURF, SIFT and ORB compare?", "SURF uses accelerated box filters and a floating-point wavelet descriptor. SIFT uses orientation histograms and is usually robust to scale and rotation. ORB uses FAST and rotated binary BRIEF; Hamming matching is inexpensive. SURF and SIFT use L2 here. Speed and match quality depend on the image, implementation and settings."]
+  ],
+  "references": [
+    "CSST106 laboratory handouts 01–07, first semester 2026–2027; used for assignment requirements.",
+    "OpenCV and opencv_contrib 4.12.0, https://github.com/opencv/opencv and https://github.com/opencv/opencv_contrib.",
+    "Huang et al. Labeled Faces in the Wild (LFW), https://vis-www.cs.umass.edu/lfw/; scikit-learn fetch_lfw_people mirror. Original photo rights remain with their owners.",
+    "Ultralytics YOLO11, https://docs.ultralytics.com/models/yolo11/; pretrained COCO yolo11n.pt and example photo, https://ultralytics.com/images/bus.jpg.",
+    "Torchvision DeepLabV3 ResNet-50 COCO_WITH_VOC_LABELS_V1, https://pytorch.org/vision/stable/models/deeplabv3.html.",
+    "Textured cards, shape annotations and binary segmentation truth are generated by the submitted project code."
+  ]
+}

@@ -1,0 +1,12 @@
+.venv/
+.cache/
+runs/
+tmp/
+__pycache__/
+*.py[cod]
+.env*
+*.pt
+*.pth
+input.jpg
+.streamlit/secrets.toml
+output/pdf/CSST106-Lab-Report.pdf

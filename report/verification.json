@@ -1,0 +1,15 @@
+{
+  "surf": "The OpenCV 4.12.0 contrib wheel rejected both actual creation probes because nonfree support was disabled. The Visual Studio/CMake build compiled and installed the nonfree Python binding; Windows Application Control blocked that DLL at import. Genuine SURF and U-SURF therefore remain unverified on this host.",
+  "pca": "This regenerated copy has no local LFW metrics. The submission run completed; run python -m labs.pca to restore its metrics and figures.",
+  "pca_observations": "PC1 shows diffuse face-wide variation. PC2 strongly contrasts the left and right sides, consistent with side-lighting. PC3 emphasizes the central face against the lower outer contour. PCs 148-150 show much finer, patchier changes around the eyes, mouth and outline. In the held-out examples, Blair's tilted pose and open mouth, Bush's off-axis gaze and dark foreground patch, and the differing expressions and close crops in Rumsfeld's two examples plausibly move their projections away from typical training faces. These are visual hypotheses, not causal tests.",
+  "webcam": "Live physical webcam access was not verified. CPU sample-video decoding and inference were verified separately.",
+  "seg_observations": "On the touching disks Otsu covered most of the foreground but did not separate the objects. Watershed used two seeds at the cost of pixels along the boundary. Adaptive thresholding lost much of the smooth interiors at C = -6. Region growing isolated most, but not all, of the connected foreground; Canny closed contours traced the high-contrast perimeter.",
+  "checks": [
+    "Windows CPU, Python 3.12.10; Streamlit 1.54.0, OpenCV 4.12.0, NumPy 2.2.6, Matplotlib 3.10.7, scikit-learn 1.7.2, Ultralytics 8.3.237, PyTorch 2.15.0 and torchvision 0.29.2.",
+    "python -m checks.evidence classic: verified generated examples, color/grayscale decoding, invalid image, invalid bounds, invalid Canny settings and empty feature descriptors.",
+    "python -m checks.evidence detection and python -m checks.evidence semantic: verified pretrained CPU image/video inference and DeepLabV3 mask generation.",
+    "python -m labs.pca: passed on 1,288 LFW images and seven identities. Microsoft Edge: all seven pages ran through their normal controls; valid grayscale and corrupt-file uploads were checked.",
+    "Custom reproduction: python -m labs.yolo train --device cpu --epochs 25 --imgsz 160 --name shapes-submission, then python -m labs.yolo val --device cpu --imgsz 160 --split test --checkpoint runs/detect/shapes-submission/weights/best.pt. This is the short synthetic-data configuration, not the full 100-epoch handout setting.",
+    "No GitHub remote was configured in the initial workspace. No upload or deployment is claimed."
+  ]
+}
