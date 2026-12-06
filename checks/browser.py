@@ -31,7 +31,12 @@ def main():
         page = browser.new_page(viewport={"width": 1280, "height": 950})
         page.set_default_timeout(120000)
         page.goto(args.url)
-        page.get_by_role("heading", name="Computer Vision Lab").wait_for()
+        page.get_by_role("heading", name="Kvision", exact=True, level=1).wait_for()
+        page.get_by_role("link", name="Start with image manipulation").click()
+        page.wait_for_url("**/lab-1")
+        page.get_by_role("heading", name="Image Manipulation", exact=True).wait_for()
+        page.get_by_role("link", name="Overview").click()
+        page.get_by_role("heading", name="Kvision", exact=True, level=1).wait_for()
         for n in args.labs:
             button, marker = RUNS[n - 1]
             page.goto(f"{args.url}/lab-{n}")

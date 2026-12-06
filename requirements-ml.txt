@@ -1,3 +1,6 @@
 ultralytics==8.3.237
-torch==2.15.0
-torchvision==0.29.2
+# Streamlit Community Cloud uses Linux x86-64 and Python 3.12; avoid CUDA wheels there.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+torchvision @ https://download-r2.pytorch.org/whl/cpu/torchvision-0.29.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl ; sys_platform == "linux" and platform_machine == "x86_64" and python_version == "3.12"
+torch==2.15.0 ; sys_platform != "linux" or platform_machine != "x86_64" or python_version != "3.12"
+torchvision==0.29.2 ; sys_platform != "linux" or platform_machine != "x86_64" or python_version != "3.12"

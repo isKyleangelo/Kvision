@@ -1,0 +1,220 @@
+[data-testid="stMainBlockContainer"] {
+  max-width: 1180px;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+[data-testid="stSidebar"] {
+  border-right: 1px solid #345649;
+}
+
+.st-key-kvision-brand {
+  padding: .75rem .5rem 1.25rem;
+  gap: .2rem;
+}
+
+.st-key-kvision-brand h3 {
+  color: #f2f8f0;
+  font-size: 1.7rem;
+  letter-spacing: -.04em;
+}
+
+.st-key-kvision-brand h3 span {
+  color: #9cf1b8;
+}
+
+[data-testid="stSidebar"] [data-testid="stPageLink"] a {
+  border-radius: .6rem;
+  border-left: 2px solid transparent;
+  padding: .55rem .65rem;
+  transition: background-color 170ms ease, border-color 170ms ease;
+}
+
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover,
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:focus-visible {
+  background-color: #1f4236;
+  border-left-color: #80e3ad;
+}
+
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"],
+[data-testid="stSidebar"] [data-testid="stPageLink"] a[data-active="true"] {
+  background-color: #254f40;
+  border-left-color: #80e3ad;
+}
+
+.st-key-kvision-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 2.25rem clamp(1.4rem, 5vw, 3.75rem);
+  border-radius: 1.4rem;
+  background: linear-gradient(120deg, #102a23 25%, #164735 100%);
+  box-shadow: 0 14px 38px #16352920;
+}
+
+.st-key-kvision-hero h1 {
+  font-size: clamp(3.6rem, 7.5vw, 6rem);
+  line-height: .96;
+  letter-spacing: -.075em;
+  padding-top: 0;
+  padding-bottom: .1em;
+  color: #f2f8f0;
+}
+
+.st-key-kvision-hero p {
+  color: #def0e3;
+  max-width: 33rem;
+}
+
+.st-key-kvision-hero [data-testid="stCaptionContainer"],
+[class*="st-key-kvision-card-"] [data-testid="stCaptionContainer"],
+.st-key-kvision-lab-intro [data-testid="stCaptionContainer"] {
+  opacity: 1;
+}
+
+.st-key-kvision-hero [data-testid="stCaptionContainer"] p {
+  color: #a8edbf;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+
+.st-key-kvision-hero [data-testid="stPageLink"] a {
+  width: fit-content;
+  background: #b0efc6;
+  border-radius: .6rem;
+  padding: .6rem .95rem;
+  color: #102a23;
+  transition: background-color 170ms ease, transform 170ms ease;
+}
+
+.st-key-kvision-hero [data-testid="stPageLink"] a p {
+  color: #102a23;
+  font-weight: 650;
+}
+
+.st-key-kvision-hero [data-testid="stPageLink"] a:hover {
+  background: #d6f9e1;
+  transform: translateY(-2px);
+}
+
+.st-key-kvision-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 48%;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #102a23, transparent 33%),
+    repeating-linear-gradient(90deg, #96ebbf20 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(0deg, #96ebbf20 0 1px, transparent 1px 30px);
+  mask-image: linear-gradient(90deg, transparent, #000 25%);
+}
+
+.st-key-kvision-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(25%, 17rem);
+  aspect-ratio: 1;
+  top: 50%;
+  right: 10%;
+  translate: 0 -50%;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1px solid #a4edc685;
+  background:
+    radial-gradient(circle, #ddfce3 0 2%, #9be6b9 3%, #39815b 9%, #1a503f 20%,
+      transparent 25%, #97ecc58f 25.5%, transparent 26.5%, transparent 42%,
+      #97ecc58f 42.5%, transparent 43.5%, transparent 62%, #97ecc551 62.5%, transparent 63.5%),
+    conic-gradient(from 110deg, #7ee7b67a, #123a2c66 22%, #7ee7b62e 40%, #123a2cbb 73%, #7ee7b67a);
+  box-shadow: 0 0 0 14px #7ee7b613, 0 0 0 32px #7ee7b608, 0 0 55px #88e4b32e;
+  animation: kvision-lens 1.2s ease-out both;
+}
+
+[class*="st-key-kvision-card-"] {
+  min-height: 9rem;
+  background: #fff;
+  border: 1px solid #d5e3d7;
+  border-radius: .95rem;
+  padding: 1rem 1.2rem .75rem;
+  gap: .25rem;
+  box-shadow: 0 4px 14px #16352908;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+[class*="st-key-kvision-card-"]:hover,
+[class*="st-key-kvision-card-"]:focus-within {
+  border-color: #58a782;
+  box-shadow: 0 10px 24px #16352918;
+  transform: translateY(-3px);
+}
+
+[class*="st-key-kvision-card-"] [data-testid="stCaptionContainer"] p,
+.st-key-kvision-lab-intro [data-testid="stCaptionContainer"] p {
+  color: #126e4f;
+  font-size: .73rem;
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+
+[class*="st-key-kvision-card-"] [data-testid="stPageLink"] a {
+  padding: .25rem 0;
+  color: #123027;
+  font-weight: 700;
+}
+
+[class*="st-key-kvision-card-"] [data-testid="stPageLink"] a p {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.st-key-kvision-lab-intro {
+  padding: 1.5rem clamp(1.15rem, 3vw, 2rem);
+  margin-bottom: .45rem;
+  border-radius: 1rem;
+  border: 1px solid #c6decd;
+  background: linear-gradient(118deg, #e1f3e6, #f7faf4);
+  gap: .45rem;
+  animation: kvision-enter 240ms ease-out both;
+}
+
+.st-key-kvision-lab-intro h1 {
+  font-size: clamp(1.85rem, 4vw, 3.25rem);
+  letter-spacing: -.045em;
+  padding: 0;
+}
+
+[data-testid="stForm"] {
+  background-color: #fff;
+  border-color: #d5e3d7;
+}
+
+@keyframes kvision-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes kvision-lens {
+  from { rotate: -14deg; scale: .92; opacity: .65; }
+  to { rotate: 0deg; scale: 1; opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .st-key-kvision-hero { padding-block: 2rem; }
+  [class*="st-key-kvision-card-"] { min-height: auto; }
+}
+
+@media (max-width: 1024px) {
+  .st-key-kvision-hero::before, .st-key-kvision-hero::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-key-kvision-lab-intro, .st-key-kvision-hero::after { animation: none; }
+  .st-key-kvision-hero [data-testid="stPageLink"] a,
+  [class*="st-key-kvision-card-"],
+  [data-testid="stSidebar"] [data-testid="stPageLink"] a { transition: none; }
+  .st-key-kvision-hero [data-testid="stPageLink"] a:hover,
+  [class*="st-key-kvision-card-"]:hover,
+  [class*="st-key-kvision-card-"]:focus-within { transform: none; }
+}

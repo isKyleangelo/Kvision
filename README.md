@@ -1,6 +1,6 @@
-# CSST106 Perception and Computer Vision
+# Kvision
 
-One Streamlit application for the seven numbered laboratory handouts, using the model named inside the Lab 6 handout (YOLO11n, not the older model name in its filename).
+Kvision is the CSST106 Perception and Computer Vision lab. It contains all seven numbered experiments in one Streamlit app, using YOLO11n as specified inside the Lab 6 handout.
 
 ## Setup and launch
 
@@ -9,11 +9,25 @@ Use 64-bit Python 3.12. On Windows PowerShell, from the repository root:
 ```powershell
 py -3.12 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe -m pip install -r requirements-ml.txt   # Labs 6 and 7 semantic mode
 .venv/Scripts/python.exe -m streamlit run app.py
 ```
 
 On Linux or macOS, use `python3.12` to create the environment and `.venv/bin/python` in place of the Windows interpreter path. Use mutually compatible torch and torchvision builds for the target platform. The CPU defaults do not require a GPU. Browser webcam is optional: install `streamlit-webrtc`, select Live browser webcam, click Run YOLO11 and start the camera widget. Use localhost or HTTPS and grant browser camera access. The sample video does not need a camera.
+
+## Publish to GitHub and deploy
+
+1. On [GitHub](https://github.com/new), create a repository named **Kvision** under your account. Leave README, .gitignore, and license unchecked so the repository starts empty. Choose public or private visibility according to who should be able to see the source.
+2. From this repository's root, replace `YOUR-USERNAME` and run:
+
+   ```powershell
+   git remote add origin https://github.com/YOUR-USERNAME/Kvision.git
+   git push -u origin main
+   ```
+
+   If Git reports dubious ownership for this trusted local folder, run `git config --global --add safe.directory C:/Users/kyleski/comp_vis` and retry. If `origin` already exists, run `git remote -v` and verify that it points to Kvision rather than adding a second `origin`.
+3. Open the GitHub repository to confirm that `app.py` is on `main`. In [Streamlit Community Cloud](https://share.streamlit.io/), sign in with GitHub, choose **Create app → Yup, I have an app**, then select your repository, branch `main`, and file `app.py`. Choose **Python 3.12** in **Advanced settings**, then click **Deploy**. See the [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+
+The repository declares the Community Cloud dependencies, including CPU-only PyTorch builds on Linux x86-64. Training checkpoints, private inputs, caches, and the print report are local and are not pushed. A hosted app will download the pretrained models on first use; local checkpoints and the Windows SURF build will not be there.
 
 ## Lab index
 
