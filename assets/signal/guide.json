@@ -1,0 +1,83 @@
+{
+  "settings": {
+    "clip": 3.0,
+    "tiles": 8,
+    "stress": "Clean",
+    "low": 100,
+    "high": 200
+  },
+  "presets": {
+    "Clean": [
+      {
+        "iou": 0.56481,
+        "missed": 244,
+        "extra": 45185,
+        "edge_pixels": 0,
+        "cutoff": 94,
+        "markers": 1
+      },
+      {
+        "iou": 0.84803,
+        "missed": 163,
+        "extra": 10417,
+        "edge_pixels": 1772,
+        "cutoff": 108,
+        "markers": 2
+      }
+    ],
+    "Defocus": [
+      {
+        "iou": 0.54852,
+        "missed": 1162,
+        "extra": 46611,
+        "edge_pixels": 0,
+        "cutoff": 94,
+        "markers": 1
+      },
+      {
+        "iou": 0.93658,
+        "missed": 1123,
+        "extra": 2810,
+        "edge_pixels": 0,
+        "cutoff": 113,
+        "markers": 2
+      }
+    ],
+    "Sensor noise": [
+      {
+        "iou": 0.59267,
+        "missed": 414,
+        "extra": 39992,
+        "edge_pixels": 328,
+        "cutoff": 95,
+        "markers": 2
+      },
+      {
+        "iou": 0.68892,
+        "missed": 11521,
+        "extra": 10010,
+        "edge_pixels": 58421,
+        "cutoff": 130,
+        "markers": 1
+      }
+    ],
+    "Uneven light": [
+      {
+        "iou": 0.6158,
+        "missed": 651,
+        "extra": 35880,
+        "edge_pixels": 0,
+        "cutoff": 100,
+        "markers": 1
+      },
+      {
+        "iou": 0.92028,
+        "missed": 584,
+        "extra": 4494,
+        "edge_pixels": 1775,
+        "cutoff": 114,
+        "markers": 2
+      }
+    ]
+  }
+}

@@ -45,11 +45,16 @@ def edge_input():
     )
 
 
-def pair():
+def pair_with_transform():
     first = demo()
     h, w = first.shape[:2]
     transform = cv2.getRotationMatrix2D((w / 2, h / 2), 17, 0.91)
-    return first, cv2.warpAffine(first, transform, (w, h))
+    return first, cv2.warpAffine(first, transform, (w, h)), transform
+
+
+def pair():
+    first, second, _ = pair_with_transform()
+    return first, second
 
 
 def manipulate(image, point, value, bounds, size):
@@ -75,14 +80,19 @@ def manipulate(image, point, value, bounds, size):
     )
 
 
-def edges(image, low=100, high=200):
+def edge_analysis(image, low=100, high=200):
     if not 0 <= low < high:
         raise ValueError("Canny requires 0 ≤ low < high.")
     original = gray(image)
     blur = cv2.GaussianBlur(original, (3, 3), 0)
     dx = cv2.Sobel(blur, cv2.CV_64F, 1, 0, ksize=3)
     dy = cv2.Sobel(blur, cv2.CV_64F, 0, 1, ksize=3)
-    return original, cv2.magnitude(dx, dy), cv2.Canny(blur, low, high)
+    return original, blur, dx, dy, cv2.magnitude(dx, dy), cv2.Canny(blur, low, high)
+
+
+def edges(image, low=100, high=200):
+    original, _, _, _, magnitude, canny = edge_analysis(image, low, high)
+    return original, magnitude, canny
 
 
 def contrast(image, clip=2., tiles=8, lower=2., upper=98.):

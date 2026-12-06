@@ -57,14 +57,15 @@ def classic():
     grid("lab3", list(zip(["Original", "Global", "Linear stretch", "CLAHE"], enhanced)), 4)
     save("histogram", histogram(planes))
     matches = {}
-    for name, result in features.compare(*images.pair()):
+    first, second, affine = images.pair_with_transform()
+    for name, result in features.compare(first, second, transform=affine):
         if "error" not in result:
             grid(name, [(f"{name} ratio-test matches", result["matches"])], 1)
-            matches[name] = {key: result[key] for key in ("counts", "ms")}
+            matches[name] = {key: result[key] for key in ("counts", "ms", "geometry")}
         else:
             matches[name] = result
-    matches["U-SURF"] = next(features.compare(*images.pair(), upright=True))[1]
-    matches["U-SURF"] = {k: v for k, v in matches["U-SURF"].items() if k in ("counts", "ms", "error")}
+    matches["U-SURF"] = next(features.compare(first, second, upright=True, transform=affine))[1]
+    matches["U-SURF"] = {k: v for k, v in matches["U-SURF"].items() if k in ("counts", "ms", "geometry", "error")}
     assert all(result["counts"][2] == 0 for name, result in
                features.compare(np.zeros((128, 128), np.uint8), np.zeros((128, 128), np.uint8))
                if "counts" in result)
@@ -113,9 +114,10 @@ def custom():
     sample, labels = yolo.custom_example("test", 0)
     model = yolo.Detector(str(checkpoint))
     rendered, boxes, timing, _ = model.predict(sample, .25)
-    grid("custom", [("Held-out test image 000", sample), ("Custom checkpoint, confidence ≥ 0.25", rendered)], 2)
+    inspection, missed = yolo.held_out_misses(rendered, boxes)
+    grid("custom", [("Held-out test image 000", sample), ("Prediction and missed annotations", inspection)], 2)
     summary = json.loads((checkpoint.parents[1] / "lab_metrics.json").read_text())
-    return {"boxes": boxes, "wall_ms": timing, "train": summary, "checkpoint": str(checkpoint)}
+    return {"boxes": boxes, "missed": missed, "wall_ms": timing, "train": summary, "checkpoint": str(checkpoint)}
 
 
 def main():

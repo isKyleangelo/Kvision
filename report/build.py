@@ -12,6 +12,7 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, S
 from reportlab.platypus.tableofcontents import TableOfContents
 
 from labs.catalog import LABS
+from labs.console import SAMPLES
 
 ROOT = Path(__file__).resolve().parent
 EVIDENCE = Path(".cache/evidence")
@@ -68,7 +69,7 @@ def header(canvas, document):
     canvas.line(18*mm, 16*mm, w-18*mm, 16*mm)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(18*mm, 11.5*mm, "CSST106  /  Perception and Computer Vision")
+    canvas.drawString(18*mm, 11.5*mm, "SIGNAL LAB  /  CSST106 Perception and Computer Vision")
     canvas.drawRightString(w-18*mm, 11.5*mm, str(document.page))
 
 
@@ -116,6 +117,8 @@ def make_report():
     custom = read(EVIDENCE / "custom.json")
     semantic = read(EVIDENCE / "semantic.json")
     meta = read(ROOT / "verification.json")
+    scene = read(SAMPLES / "scene.json")
+    guide = read(SAMPLES / "guide.json")
     story = [
         Spacer(1, 29*mm), p("COLLEGE OF COMPUTER STUDIES", "tag"),
         p("Perception and Computer Vision", "cover"),
@@ -155,7 +158,10 @@ def make_report():
             for name, result in classic.get("features", {}).items():
                 if "counts" in result:
                     a, b, matches = result["counts"]
-                    story.append(p(f"{name}: {a}/{b} keypoints, {matches} accepted matches, {result['ms']:.1f} ms."))
+                    geometry = result.get("geometry")
+                    geometric = f" {geometry[0]}/{geometry[1]} within 4 px of known geometry." if geometry else ""
+                    story.append(p(f"{name}: {a}/{b} keypoints, {matches} accepted matches, "
+                                   f"{result['ms']:.1f} ms.{geometric}"))
                 else:
                     story.append(p(f"{name}: detector creation failed; no result was substituted."))
             if meta.get("surf"):
@@ -215,12 +221,14 @@ def make_report():
                     story.append(p(f"Separate test split: precision {test['mp']:.3f}, recall {test['mr']:.3f}, "
                                    f"mAP50 {test['map50']:.3f}, mAP50-95 {test['map']:.3f}."))
                 detected = ", ".join(f"{box[0]} ({box[1]:.2f})" for box in custom["boxes"]) or "none"
-                story.append(p(f"Held-out image 000, confidence 0.25: {detected}. "
+                missed = ", ".join(custom.get("missed", [])) or "none recorded"
+                story.append(p(f"Held-out image 000, confidence 0.25: {detected}. Missed classes: {missed}. "
                                "Image 000 contains one square and one circle. The fixed-confidence preview "
                                "and the confidence-swept validation metrics do not measure the same operating point."))
             else:
                 story.append(p(custom.get("blocked", "Custom checkpoint results were not recorded.")))
-            story.extend(fig("custom", "Held-out custom example at the app's default confidence."))
+            story.extend(fig("custom", "Held-out prediction and missed annotations. Pink marks ground truth "
+                             "without a same-class detection at IoU 0.50."))
             story.append(p(meta.get("webcam", "Live webcam hardware and permissions were not verified.")))
         elif n == 7:
             story.append(p("Segmentation Comparisons", "h1"))
@@ -232,6 +240,47 @@ def make_report():
             story.extend(fig("semantic", "Natural scene, DeepLabV3 class mask and overlay.", 65*mm))
             if "iou" in classic:
                 story.append(p(meta.get("seg_observations", "Compare foreground coverage and boundaries against the generated truth.")))
+    if scene and "presets" in guide:
+        story.extend([PageBreak(), p("SIGNAL LAB / SAVED MODEL OUTPUTS", "tag"),
+                      section("Street Scene Console", "A")])
+        story.append(p(f"One {scene['size'][0]} × {scene['size'][1]} image underlies every stage. "
+                       f"Canny (3 × 3 Gaussian, thresholds 100/200) marked {scene['canny']['edge_pixels']:,} pixels. "
+                       "YOLO11n at 0.25 detected " +
+                       ", ".join(f"{name} ({score:.2f})" for name, score, _ in scene["yolo"]["boxes"]) +
+                       ". DeepLabV3 predicted " +
+                       ", ".join(name.replace("__", "") for _, name, _ in scene["semantic"]["classes"]) +
+                       ". No compatible semantic ground truth was available."))
+        story.extend(figure(EVIDENCE / "signal-detection.jpg",
+                            "Figure. Actual YOLO11n results on the bundled street photograph.", 74 * mm))
+        story.extend(figure(EVIDENCE / "signal-semantic.jpg",
+                            "Figure. DeepLabV3 pixel classes from the same source geometry.", 65 * mm))
+        story.append(p("Credit: London Transport bus 04, Ad Meskens, Wikimedia Commons. CC BY-SA 4.0. "
+                       "Cropped and resized; derived street layers and clip retain the same license."))
+        story.extend([PageBreak(), p("SIGNAL LAB / LABS 03, 02 AND 07", "tag"),
+                      section("One Image Two Pipelines", "B")])
+        story.append(p("The known answer is a binary mask of a generated test target. CLAHE, clip 3 and "
+                       "8 × 8 tiles, is the only difference between branches. Both run Canny 100/200 "
+                       "and Gaussian 5 × 5 followed by automatic Otsu. Replay the baseline or stress presets."))
+        for name, (base, enhanced) in guide["presets"].items():
+            story.append(p(f"{name}: Otsu IoU {base['iou']:.3f} to {enhanced['iou']:.3f}; "
+                           f"missed foreground {base['missed']:,} to {enhanced['missed']:,}; "
+                           f"Canny pixels {base['edge_pixels']:,} to {enhanced['edge_pixels']:,}."))
+        story.extend(figure(EVIDENCE / "signal-errors.jpg",
+                            "Figure. Clean replay error overlays: untreated (left), CLAHE (right). "
+                            "Pink marks missed foreground; blue marks extra foreground.", 57 * mm))
+        story.append(p("Noise is a counterexample to judging success by a single number: CLAHE improves "
+                       "foreground IoU here by removing many false positives, but misses much more foreground "
+                       "and puts thousands of additional texture/noise pixels into Canny. On defocus neither "
+                       "branch passes the chosen Canny thresholds, even though the Otsu mask improves."))
+        captures = [(name, caption) for name, caption in [
+            ("ui-signal-home.png", "Screen capture. Signal Lab street-scene console."),
+            ("ui-signal-guide.png", "Screen capture. Interactive guided comparison.")]
+                    if (EVIDENCE / name).is_file()]
+        if captures:
+            story.extend([PageBreak(), p("SIGNAL LAB / BROWSER VERIFICATION", "tag"),
+                          p("Opening and Guided Workspaces", "h1")])
+            for name, caption in captures:
+                story.extend(figure(EVIDENCE / name, caption, 91 * mm))
     story.extend([PageBreak(), section("References and Verification", 0)])
     story.extend(p(reference) for reference in CONTENT["references"])
     story.extend(p(note) for note in meta.get("checks", []))
@@ -242,7 +291,7 @@ def make_report():
     captured = [i for i in range(1, 8) if str(i) not in missing]
     for offset in range(0, len(captured), 2):
         story.extend([PageBreak(), p("WEB UI VERIFICATION", "tag"),
-                      section("Browser Screenshots", "A") if offset == 0 else p("Browser Screenshots", "h1")])
+                      section("Browser Screenshots", "C") if offset == 0 else p("Browser Screenshots", "h1")])
         for index in captured[offset:offset+2]:
             story.extend(screenshot(index, 96 * mm))
     doc("CSST106-Lab-Report.pdf", story, "CSST106 Perception and Computer Vision Laboratory Report")

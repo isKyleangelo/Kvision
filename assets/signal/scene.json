@@ -1,0 +1,87 @@
+{
+  "size": [
+    1120,
+    630
+  ],
+  "source": "https://commons.wikimedia.org/wiki/File:London_Transport_bus_04.jpg",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "credit": "Ad Meskens / Wikimedia Commons / CC BY-SA 4.0",
+  "original_sha256": "8cefc422eead4108c6a31dd954cacf72714571290ec0d87718e6f0013fff193a",
+  "changes": "Centered 16:9 crop and resize; separate machine-vision layers",
+  "canny": {
+    "gaussian": 3,
+    "low": 100,
+    "high": 200,
+    "edge_pixels": 40100
+  },
+  "yolo": {
+    "weights": "yolo11n.pt",
+    "confidence": 0.25,
+    "inference_ms": 179.09700004383922,
+    "boxes": [
+      [
+        "bus",
+        0.9425946474075317,
+        [
+          18,
+          4,
+          1008,
+          626
+        ]
+      ],
+      [
+        "person",
+        0.8168684244155884,
+        [
+          1025,
+          419,
+          1072,
+          565
+        ]
+      ],
+      [
+        "person",
+        0.4029902517795563,
+        [
+          991,
+          431,
+          1024,
+          559
+        ]
+      ]
+    ]
+  },
+  "semantic": {
+    "weights": "DeepLabV3 ResNet50 COCO_WITH_VOC_LABELS_V1",
+    "classes": [
+      [
+        0,
+        "__background__",
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        6,
+        "bus",
+        [
+          241,
+          205,
+          157
+        ]
+      ],
+      [
+        15,
+        "person",
+        [
+          64,
+          70,
+          238
+        ]
+      ]
+    ]
+  },
+  "opencv": "4.12.0"
+}

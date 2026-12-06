@@ -60,6 +60,34 @@ def custom_example(split, index):
     return image, labels
 
 
+def held_out_misses(annotated, boxes):
+    """Compare the supplied output with example 000's generated YOLO annotations."""
+    reference, labels = custom_example("test", 0)
+    height, width = reference.shape[:2]
+    output = annotated.copy()
+    missing = []
+    for line in labels:
+        category, cx, cy, w, h = line.split()
+        cx, cy, w, h = map(float, (cx, cy, w, h))
+        known = [round((cx - w / 2) * width), round((cy - h / 2) * height),
+                 round((cx + w / 2) * width), round((cy + h / 2) * height)]
+        name = ("circle", "square")[int(category)]
+        x1, y1, x2, y2 = known
+        expected_area = (x2 - x1) * (y2 - y1)
+        overlaps = []
+        for label, _, (a, b, c, d) in boxes:
+            if label == name:
+                intersection = max(0, min(x2, c) - max(x1, a)) * max(0, min(y2, d) - max(y1, b))
+                union = expected_area + (c - a) * (d - b) - intersection
+                overlaps.append(intersection / union if union else 0)
+        if max(overlaps, default=0) < .5:
+            missing.append(name)
+            cv2.rectangle(output, (x1, y1), (x2, y2), (135, 120, 255), 2)
+            cv2.putText(output, f"missed {name}", (x1, max(14, y1 - 5)), cv2.FONT_HERSHEY_SIMPLEX,
+                        .42, (135, 120, 255), 1, cv2.LINE_AA)
+    return output, missing
+
+
 def dataset():
     for split, count in {"train": 32, "val": 8, "test": 8}.items():
         images, labels = (DATA / group / split for group in ("images", "labels"))

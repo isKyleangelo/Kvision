@@ -3,9 +3,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 import streamlit as st
+import streamlit.components.v1 as components
 from matplotlib.figure import Figure
 
-from . import features, images, segmentation
+from . import console, features, images, segmentation, signal
 
 
 def upload(label="Upload an image"):
@@ -60,29 +61,40 @@ def lab1():
 def lab2():
     source = upload()
     source, label = images.edge_input() if source is None else (source, "Uploaded image")
+    if st.query_params.get("replay") == "street" and label != "Uploaded image":
+        source, label = signal.scene(), "Signal street photo · saved settings: Canny 100/200"
     st.caption(label)
     with st.form("edge"):
         low = number("Canny low", 0, 1024, 100)
         high = number("Canny high", 0, 1024, 200)
         if not st.form_submit_button("Run edge detection", type="primary"):
             return
-    original, sobel, canny = images.edges(source, low, high)
+    original, blur, dx, dy, sobel, canny = images.edge_analysis(source, low, high)
     normalized = cv2.normalize(sobel, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     display(st.columns(3), zip(["Original grayscale", "Sobel magnitude (scaled for display)", "Canny edges"],
                               [original, normalized, canny]))
     st.write(f"Sobel maximum: {sobel.max():.1f} · Canny edge pixels: {np.count_nonzero(canny):,}.")
     st.write("Sobel shades gradients by strength, including broad transitions and faint texture. "
              "Canny selects thin ridges and keeps weak pixels only where hysteresis links them to strong edges.")
+    with st.expander("Aligned original / Canny inspector"):
+        components.html(console.compact(original, canny, "Edge comparison", f"Canny {low}/{high} · Gaussian 3×3"),
+                        height=500, scrolling=True)
+    with st.expander("Inspect the Gaussian and signed Sobel components"):
+        extent = max(1, float(np.abs(dx).max()), float(np.abs(dy).max()))
+        display(st.columns(3), zip(["Gaussian 3×3", "Sobel X signed", "Sobel Y signed"],
+                                  [blur, (127.5 + 127.5 * dx / extent).astype(np.uint8),
+                                   (127.5 + 127.5 * dy / extent).astype(np.uint8)]))
+        st.caption("The X/Y images share a symmetric scale. Middle gray is zero derivative.")
 
 
 def low_contrast_sample():
     return (images.demo() * .25 + 82).astype(np.uint8)
 
 
-def histogram(planes):
+def histogram(planes, labels=("Original", "Global", "Stretch", "CLAHE")):
     fig = Figure(figsize=(10, 3), layout="constrained")
     axis = fig.subplots()
-    for plane, name in zip(planes, ("Original", "Global", "Stretch", "CLAHE")):
+    for plane, name in zip(planes, labels):
         axis.plot(np.arange(256), np.bincount(plane.ravel(), minlength=256) / plane.size, label=name)
     axis.set(xlim=(0, 255), xlabel="Intensity or luma bin", ylabel="Fraction of pixels")
     axis.legend()
@@ -119,16 +131,20 @@ def lab4():
         first = upload("Upload reference image")
     with b:
         second = upload("Upload second image")
-    examples = images.pair()
-    first = examples[0] if first is None else first
-    second = examples[1] if second is None else second
+    sample_first, sample_second, affine = images.pair_with_transform()
+    verified_pair = first is None and second is None
+    first = sample_first if first is None else first
+    second = sample_second if second is None else second
     st.caption("Default pair: generated textured card and its rotated, scaled copy.")
     with st.form("features"):
         hessian = number("SURF Hessian threshold", 1, 100000, 400)
         upright = st.checkbox("U-SURF (skip orientation estimation)")
+        stress = st.checkbox("Stress test: defocus the transformed sample", disabled=not verified_pair)
         if not st.form_submit_button("Run feature comparison", type="primary"):
             return
-    for name, record in features.compare(first, second, hessian, upright):
+    if stress and verified_pair:
+        second = cv2.GaussianBlur(second, (13, 13), 3)
+    for name, record in features.compare(first, second, hessian, upright, affine if verified_pair else None):
         st.subheader(name)
         if "error" in record:
             remedy = ("The local nonfree binding also failed; see the detector error below."
@@ -140,7 +156,11 @@ def lab4():
             continue
         a_count, b_count, matches = record["counts"]
         st.write(f"Keypoints: {a_count} / {b_count} · Ratio-test matches: {matches} · "
-                 f"Detection, description and matching: {record['ms']:.1f} ms.")
+                 f"CPU detection, description and matching: {record['ms']:.1f} ms "
+                 "(single run, excludes rendering and validation).")
+        if record["geometry"]:
+            correct, total = record["geometry"]
+            st.write(f"{correct}/{total} matches within 4 px of the known transform. Pink lines miss that tolerance.")
         display(st.columns(2), zip(["Reference keypoints", "Second-image keypoints"], record["keypoints"]))
         st.image(images.rgb(record["matches"]), caption="Up to 35 best matches; ratio 0.75", width="stretch")
 
@@ -192,6 +212,7 @@ def lab6():
                          key=lambda path: path.stat().st_mtime_ns, reverse=True)
     mode = st.selectbox("Checkpoint", ["Pretrained COCO (yolo11n.pt)", *map(str, checkpoints)])
     custom = mode != "Pretrained COCO (yolo11n.pt)"
+    street = st.query_params.get("replay") == "street"
     source_mode = st.radio("Input", ["Example image", "Upload image", "Example video",
                                      "Upload video", "Live browser webcam"], horizontal=True)
     source = upload() if source_mode == "Upload image" else None
@@ -229,12 +250,18 @@ def lab6():
             return
         sample = None
         if source_mode.startswith("Example"):
-            sample = yolo.custom_example("test", 0)[0] if custom else yolo.fetch_sample()
-            st.caption("Held-out synthetic test image 000" if custom else "Ultralytics bus photograph")
+            sample = yolo.custom_example("test", 0)[0] if custom else signal.scene() if street else yolo.fetch_sample()
+            st.caption("Held-out synthetic test image 000" if custom else
+                       "Signal street photo · replay" if street else "Ultralytics bus photograph")
         observed = []
         if "video" in source_mode:
             frames = st.empty()
-            for index, result in yolo.video_frames(model, video.getvalue() if video else None,
+            bundled_clip = signal.ASSETS / "street-motion.mp4"
+            video_bytes = video.getvalue() if video else (
+                bundled_clip.read_bytes() if not custom and bundled_clip.is_file() else None)
+            if not video and video_bytes is not None:
+                st.caption("Bundled clip: synthetic camera shift on the licensed street still.")
+            for index, result in yolo.video_frames(model, video_bytes,
                                                    Path(video.name).suffix if video else ".mp4",
                                                    confidence, every, maximum, sample):
                 frames.image(images.rgb(result[0]), caption=f"Source frame {index}", width="stretch")
@@ -245,6 +272,13 @@ def lab6():
             annotated, boxes, elapsed, forward = model.predict(sample if source is None else source, confidence)
             st.image(images.rgb(annotated), caption="Annotated image", width=490)
             observed.append((0, boxes, elapsed, forward))
+            if custom and source_mode == "Example image":
+                from .yolo import held_out_misses
+
+                inspection, missing = held_out_misses(annotated, boxes)
+                st.image(images.rgb(inspection), caption="Pink: unmatched ground-truth annotation (IoU ≥ 0.50 required)",
+                         width=490)
+                st.caption("Missed at displayed confidence: " + (", ".join(missing) or "none"))
         st.table([{"Frame": n, "Detections": len(boxes), "Predict call ms": round(ms, 1),
                    "Model forward ms": round(fw, 1)} for n, boxes, ms, fw in observed])
         st.write([{"Frame": n, "Label": label, "Confidence": round(conf, 3), "xyxy": box}
@@ -263,9 +297,12 @@ def lab7():
     from .yolo import fetch_sample
 
     source = upload()
+    street = st.query_params.get("replay") == "street"
     scenario = st.selectbox("Example (used when no image is uploaded)",
-                            ["Touching objects", "Simple objects", "Natural scene (Ultralytics bus)"])
-    method = st.radio("Run", ["Classical comparison", "Semantic DeepLabV3"], horizontal=True)
+                            ["Touching objects", "Simple objects", "Natural scene (Ultralytics bus)",
+                             "Signal street photo"], index=3 if street else 0)
+    method = st.radio("Run", ["Classical comparison", "Semantic DeepLabV3"], horizontal=True,
+                      index=1 if street else 0)
     truth = None
     if source is None:
         if scenario.startswith("Natural"):
@@ -274,6 +311,8 @@ def lab7():
             except Exception as error:
                 st.error(f"Natural scene download failed: {error}. Upload a photo or choose a synthetic example.")
                 return
+        elif scenario == "Signal street photo":
+            source = signal.scene()
         else:
             source, truth = segmentation.example(scenario.startswith("Touching"))
     st.image(images.rgb(source), caption="Segmentation input", width=390)
@@ -312,6 +351,8 @@ def lab7():
         source, x, y, tolerance, block, offset, fraction, low, high, dark
     )
     st.caption(f"Otsu threshold: {threshold:.0f} · Watershed foreground markers: {count}.")
+    st.write(f"Separated watershed instances with foreground pixels: "
+             f"{len(np.unique(instances[np.any(instances, axis=2)], axis=0))}.")
     if truth is not None:
         st.image(truth, caption="Generated binary foreground ground truth", width=280)
     for name, mask in masks.items():

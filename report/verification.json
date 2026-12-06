@@ -9,7 +9,8 @@
     "python -m checks.evidence classic: verified generated examples, color/grayscale decoding, invalid image, invalid bounds, invalid Canny settings and empty feature descriptors.",
     "python -m checks.evidence detection and python -m checks.evidence semantic: verified pretrained CPU image/video inference and DeepLabV3 mask generation.",
     "python -m labs.pca: passed on 1,288 LFW images and seven identities. Microsoft Edge: all seven pages ran through their normal controls; valid grayscale and corrupt-file uploads were checked.",
-    "Custom reproduction: python -m labs.yolo train --device cpu --epochs 25 --imgsz 160 --name shapes-submission, then python -m labs.yolo val --device cpu --imgsz 160 --split test --checkpoint runs/detect/shapes-submission/weights/best.pt. This is the short synthetic-data configuration, not the full 100-epoch handout setting.",
-    "No GitHub remote was configured in the initial workspace. No upload or deployment is claimed."
+    "Custom reproduction: python -m labs.yolo train --device cpu --epochs 25 --imgsz 160 --name shapes-signal, then python -m labs.yolo val --device cpu --imgsz 160 --split test --checkpoint runs/detect/shapes-signal/weights/best.pt. This is the short synthetic-data configuration, not the full 100-epoch handout setting.",
+    "Signal Lab was tested with the actual street-scene pipeline; bundled replays and the guide identify saved layers and live results separately. Geometric feature validation uses a known affine transform and a 4-pixel tolerance.",
+    "The GitHub repository is isKyleangelo/Kvision. The figures and browser screenshots in this report were recorded locally."
   ]
 }
