@@ -1,4 +1,4 @@
-"""Shared inputs and computations for the Signal Lab guided experiment."""
+"""Shared inputs and computations for the Kvision guided experiment."""
 from pathlib import Path
 
 import cv2

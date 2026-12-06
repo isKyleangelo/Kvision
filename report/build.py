@@ -69,7 +69,7 @@ def header(canvas, document):
     canvas.line(18*mm, 16*mm, w-18*mm, 16*mm)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(18*mm, 11.5*mm, "SIGNAL LAB  /  CSST106 Perception and Computer Vision")
+    canvas.drawString(18*mm, 11.5*mm, "KVISION  /  CSST106 Perception and Computer Vision")
     canvas.drawRightString(w-18*mm, 11.5*mm, str(document.page))
 
 
@@ -241,7 +241,7 @@ def make_report():
             if "iou" in classic:
                 story.append(p(meta.get("seg_observations", "Compare foreground coverage and boundaries against the generated truth.")))
     if scene and "presets" in guide:
-        story.extend([PageBreak(), p("SIGNAL LAB / SAVED MODEL OUTPUTS", "tag"),
+        story.extend([PageBreak(), p("KVISION / SAVED MODEL OUTPUTS", "tag"),
                       section("Street Scene Console", "A")])
         story.append(p(f"One {scene['size'][0]} × {scene['size'][1]} image underlies every stage. "
                        f"Canny (3 × 3 Gaussian, thresholds 100/200) marked {scene['canny']['edge_pixels']:,} pixels. "
@@ -256,7 +256,10 @@ def make_report():
                             "Figure. DeepLabV3 pixel classes from the same source geometry.", 65 * mm))
         story.append(p("Credit: London Transport bus 04, Ad Meskens, Wikimedia Commons. CC BY-SA 4.0. "
                        "Cropped and resized; derived street layers and clip retain the same license."))
-        story.extend([PageBreak(), p("SIGNAL LAB / LABS 03, 02 AND 07", "tag"),
+        story.append(p("The browser probe reads unblended RGB values from the saved photo and reads the "
+                       "edge or semantic label from the aligned output pixel. Changing display opacity does not "
+                       "change these observations."))
+        story.extend([PageBreak(), p("KVISION / LABS 03, 02 AND 07", "tag"),
                       section("One Image Two Pipelines", "B")])
         story.append(p("The known answer is a binary mask of a generated test target. CLAHE, clip 3 and "
                        "8 × 8 tiles, is the only difference between branches. Both run Canny 100/200 "
@@ -273,11 +276,11 @@ def make_report():
                        "and puts thousands of additional texture/noise pixels into Canny. On defocus neither "
                        "branch passes the chosen Canny thresholds, even though the Otsu mask improves."))
         captures = [(name, caption) for name, caption in [
-            ("ui-signal-home.png", "Screen capture. Signal Lab street-scene console."),
+            ("ui-signal-home.png", "Screen capture. Kvision street-scene console."),
             ("ui-signal-guide.png", "Screen capture. Interactive guided comparison.")]
                     if (EVIDENCE / name).is_file()]
         if captures:
-            story.extend([PageBreak(), p("SIGNAL LAB / BROWSER VERIFICATION", "tag"),
+            story.extend([PageBreak(), p("KVISION / BROWSER VERIFICATION", "tag"),
                           p("Opening and Guided Workspaces", "h1")])
             for name, caption in captures:
                 story.extend(figure(EVIDENCE / name, caption, 91 * mm))
@@ -294,6 +297,9 @@ def make_report():
                       section("Browser Screenshots", "C") if offset == 0 else p("Browser Screenshots", "h1")])
         for index in captured[offset:offset+2]:
             story.extend(screenshot(index, 96 * mm))
+        if len(captured[offset:offset+2]) == 1:
+            story.extend(figure(EVIDENCE / "ui-signal-mobile.png",
+                                "Screen capture. Touch inspection in Kvision on a narrow viewport.", 94 * mm))
     doc("CSST106-Lab-Report.pdf", story, "CSST106 Perception and Computer Vision Laboratory Report")
 
 

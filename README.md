@@ -1,10 +1,10 @@
-# Signal Lab
+# Kvision
 
-Signal Lab is the CSST106 Perception and Computer Vision submission in the Kvision repository. All seven local handouts were read and numbered by filename. Lab 6 uses YOLO11n as specified inside the handout.
+Kvision is the CSST106 Perception and Computer Vision submission. All seven local handouts were read and numbered by filename. Lab 6 uses YOLO11n as specified inside the handout.
 
 ## Two-minute instructor route
 
-1. **0:00–0:30:** In the image console, scrub from Photo through Edges, Boxes, and Mask. Drag the divider, then hide the person class. All layers are saved results; no model is initialized on the homepage.
+1. **0:00–0:30:** In the image console, switch Canny thresholds, then activate **Inspect pixels**. Move the probe with a mouse, tap a pixel, or use the arrow keys to read its RGB values and processing label. The homepage uses saved results; no model is initialized there.
 2. **0:30–1:15:** Open [the guided comparison](http://localhost:8501/compare?replay=baseline). Switch between Intensity, Canny, and Errors. Then open the [sensor-noise replay](http://localhost:8501/compare?replay=noise) to see why IoU and missed foreground can move in opposite directions.
 3. **1:15–2:00:** Use [Lab 2's street replay](http://localhost:8501/lab-2?replay=street), [Lab 6's YOLO replay](http://localhost:8501/lab-6?replay=street), or [Lab 7's semantic replay](http://localhost:8501/lab-7?replay=street) and click **Run** to reproduce the saved example. Other labs use their default handout settings at their numbered links.
 

@@ -5,12 +5,12 @@
 .st-key-kvision-brand h3 span{color:#dfee81}
 [data-testid="stSidebar"] [data-testid="stPageLink"] a{border-left:2px solid transparent;transition:background-color 160ms,border-color 160ms}
 [data-testid="stSidebar"] [data-testid="stPageLink"] a:is(:hover,:focus-visible,[aria-current=page],[data-active=true]){border-left-color:#e5f083;background:#2e3026}
-.signal-heading{padding:1rem 0 .3rem;border-top:1px solid #414037}
-.signal-course,.signal-card-index,.index-title span{font:600 .69rem ui-monospace,monospace;letter-spacing:.12em;color:#c9c6ad}
-.signal-heading h1{font-family:Georgia,serif;font-size:clamp(3.3rem,9vw,8rem);font-weight:400;line-height:.94;letter-spacing:-.085em;margin:0;padding:.14em 0 .18em}
-.signal-heading h1 em{font-weight:400}.signal-heading h1 span{color:#e5f083}
-.signal-deck{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.signal-deck p{font-size:clamp(1rem,2vw,1.25rem);color:#c9c6bb;margin:0}
+.signal-heading{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;gap:1.15rem;padding:1.1rem 0 .55rem;border-top:1px solid #414037}
+.signal-course,.signal-card-index,.index-title span{font:600 .69rem ui-monospace,monospace;letter-spacing:.1em;color:#d0d4c0}
+.signal-heading h1{font-family:system-ui,sans-serif;font-size:clamp(3.5rem,8vw,7.65rem);font-weight:750;line-height:.88;letter-spacing:-.082em;margin:0;padding:.13em 0 .14em}
+.signal-heading h1 span{color:#e5f083;margin-left:.035em}
+.signal-deck{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;border-left:1px solid #414037;padding:0 0 .2rem 1.15rem}
+.signal-deck p{font-family:Georgia,serif;font-size:clamp(1.24rem,2.15vw,2rem);line-height:1.12;letter-spacing:-.035em;color:#f3efe2;margin:0;max-width:16ch}
 .signal-deck nav{display:flex;gap:.6rem;flex-wrap:wrap}
 .signal-deck nav a{padding:.53rem .8rem;border:1px solid #44453a;border-radius:99px;text-decoration:none;font-size:.82rem;white-space:nowrap}
 .signal-deck nav .signal-primary{color:#13150b;background:#e5f083;border-color:#e5f083;font-weight:700}
@@ -21,7 +21,9 @@
 .signal-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .signal-card{position:relative;display:flex;flex-direction:column;gap:.47rem;min-width:0;overflow:hidden;color:#f4efe4!important;text-decoration:none!important;border:1px solid #35372f;border-radius:8px;background:#1b1d19;padding:0 1rem 1rem;transition:border-color 180ms ease,background-color 180ms ease}
 .signal-card:hover,.signal-card:focus-visible{border-color:#d7e681;background:#23271c}
-.signal-card-image{margin:0 -1rem .3rem;overflow:hidden;aspect-ratio:16 / 8;background:#30332b}
+.signal-card-image{margin:0 -1rem .3rem;overflow:hidden;aspect-ratio:16 / 8;background:#30332b;position:relative}
+.signal-card-image::after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(115deg,transparent 35%,#deefc72e 49%,transparent 65%);transform:translateX(-100%);transition:transform 480ms ease-out}
+.signal-card:is(:hover,:focus-visible) .signal-card-image::after{transform:translateX(100%)}
 .signal-card-image img{width:100%;height:100%;object-fit:cover;filter:saturate(.55);transition:transform 260ms ease,filter 260ms ease}
 .signal-card:is(:hover,:focus-visible) img{transform:scale(1.065);filter:saturate(1.2)}
 .signal-card strong{line-height:1.2;font-size:1rem;padding-right:1rem}
@@ -30,14 +32,17 @@
 .st-key-kvision-lab-intro{padding:1.2rem 1.4rem;margin-bottom:.5rem;border-left:3px solid #dfea88;border-radius:0 8px 8px 0;background:linear-gradient(110deg,#303427,#1b1d19);animation:workspace-enter 240ms ease-out both}
 .st-key-kvision-lab-intro h1{font-family:Georgia,serif;font-size:clamp(1.9rem,5vw,3.55rem);letter-spacing:-.055em;font-weight:400}
 .st-key-signal-hero-console,.st-key-signal-guide-console{container-type:inline-size}
-.st-key-signal-hero-console iframe{height:calc(min(56.3cqw,518px) + 160px)!important}
-.st-key-signal-guide-console iframe{height:calc(min(58.4cqw,538px) + 160px)!important}
-.st-key-signal-hero-console iframe,.st-key-signal-guide-console iframe{width:100%;display:block}
+.st-key-signal-hero-console{--kv-frame-height:calc(min(56.3cqw,518px) + 203px)}
+.st-key-signal-guide-console{--kv-frame-height:calc(min(58.4cqw,538px) + 177px)}
+.st-key-signal-hero-console > [data-testid="stElementContainer"],
+.st-key-signal-guide-console > [data-testid="stElementContainer"]{height:var(--kv-frame-height)!important}
+.st-key-signal-hero-console iframe,.st-key-signal-guide-console iframe{width:100%;height:var(--kv-frame-height)!important;display:block}
 .signal-replays{display:flex;gap:.4rem 1rem;flex-wrap:wrap}
 [data-testid=stForm]{background:#1a1c18;border-color:#393d31}
 @keyframes workspace-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){.signal-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.signal-heading{grid-template-columns:1fr;gap:.65rem}.signal-deck{border-left:0;padding-left:0}}
 @media(max-width:560px){.signal-gallery{grid-template-columns:1fr}.signal-heading h1{padding:.15em 0}
- .st-key-signal-hero-console iframe{height:calc(56.3cqw + 200px)!important}
- .st-key-signal-guide-console iframe{height:calc(58.4cqw + 195px)!important}}
-@media(prefers-reduced-motion:reduce){.st-key-kvision-lab-intro{animation:none}.signal-card,.signal-card-image img,[data-testid="stSidebar"] [data-testid="stPageLink"] a{transition:none}.signal-card:is(:hover,:focus-visible) img{transform:none}}
+ .st-key-signal-hero-console{--kv-frame-height:calc(56.3cqw + 258px)}
+ .st-key-signal-guide-console{--kv-frame-height:calc(58.4cqw + 215px)}}
+@media(prefers-reduced-motion:reduce){.st-key-kvision-lab-intro{animation:none}.signal-card,.signal-card-image img,[data-testid="stSidebar"] [data-testid="stPageLink"] a{transition:none}.signal-card:is(:hover,:focus-visible) img{transform:none}.signal-card-image::after{display:none}}

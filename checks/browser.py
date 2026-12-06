@@ -23,6 +23,7 @@ def main():
     parser.add_argument("labs", type=int, nargs="*", default=list(range(1, 8)))
     parser.add_argument("--url", default="http://127.0.0.1:8501")
     parser.add_argument("--channel", default="msedge")
+    parser.add_argument("--visual-only", action="store_true", help="Check the desktop and mobile console flows")
     args = parser.parse_args()
     output = Path(".cache/evidence")
     output.mkdir(parents=True, exist_ok=True)
@@ -31,12 +32,12 @@ def main():
         page = browser.new_page(viewport={"width": 1280, "height": 950})
         page.set_default_timeout(120000)
         page.goto(args.url)
-        page.get_by_role("heading", name="Signal Lab.", level=1).wait_for()
+        page.get_by_role("heading", name="Kvision", level=1).wait_for()
         page.locator('.signal-card[href="/lab-1"]').click()
         page.wait_for_url("**/lab-1")
         page.get_by_role("heading", name="Image Manipulation", exact=True).wait_for()
         page.get_by_role("link", name="Image console").click()
-        page.get_by_role("heading", name="Signal Lab.", level=1).wait_for()
+        page.get_by_role("heading", name="Kvision", level=1).wait_for()
         scene = page.frame_locator("iframe").first
         scene.get_by_role("button", name="Play sequence").click()
         scene.get_by_role("button", name="02 Edges").click()
@@ -45,15 +46,31 @@ def main():
         divider.focus()
         divider.press("ArrowRight")
         assert int(divider.input_value()) == 16
+        presets = scene.get_by_role("combobox", name="Canny thresholds")
+        presets.select_option(label="50 / 100")
+        assert "40,100" not in scene.locator("#status").inner_text()
+        assert int(divider.input_value()) == 16
+        presets.select_option(label="100 / 200")
+        scene.get_by_text("40,100 edge pixels", exact=False).wait_for()
+        assert scene.locator(".inspector").evaluate(
+            "(element) => element.offsetHeight <= element.ownerDocument.documentElement.clientHeight"
+        ), "Desktop inspector clips controls"
         scene.get_by_role("button", name="03 Boxes").click()
         scene.get_by_role("checkbox", name="person (2)").uncheck()
         assert scene.locator(".box:visible").count() == 1
         scene.get_by_role("checkbox", name="person (2)").check()
         scene.get_by_role("button", name="04 Mask").click()
         scene.get_by_text("bus", exact=True).wait_for()
-        scene.get_by_role("button", name="03 Boxes").click()
-        page.locator(".signal-heading").evaluate("(element) => element.scrollIntoView({block: 'start'})")
+        scene.get_by_role("button", name="Inspect pixels").click()
+        probe = scene.locator("#probe-surface")
+        probe.press("ArrowRight")
+        assert scene.locator("#probe-coordinate").inner_text() == "Pixel 561, 315"
+        assert scene.locator("#probe-color").inner_text().startswith("RGB ")
+        assert scene.locator("#probe-output").inner_text() == "bus"
+        page.locator('[data-testid="stMain"]').evaluate("(element) => element.scrollTo({top: 0})")
         page.screenshot(path=output / "ui-signal-home.png")
+        probe.press("Escape")
+        assert divider.is_enabled()
         page.get_by_role("link", name="Guided demo").click()
         page.wait_for_url("**/compare?replay=baseline")
         page.get_by_text("CLAHE improved", exact=False).wait_for()
@@ -75,15 +92,21 @@ def main():
         print("Opening sequence, replay URLs, browser history and guided comparison passed.", flush=True)
         mobile = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", has_touch=True)
         mobile.goto(args.url)
-        mobile.get_by_role("heading", name="Signal Lab.", level=1).wait_for()
+        mobile.get_by_role("heading", name="Kvision", level=1).wait_for()
         assert mobile.locator(".signal-gallery").evaluate(
             "(gallery) => getComputedStyle(gallery).gridTemplateColumns.split(' ').length") == 1
         reduced = mobile.frame_locator("iframe").first
         reduced.get_by_role("button", name="02 Edges").tap()
         assert reduced.locator("#right").evaluate("(plane) => getComputedStyle(plane).transitionDuration") == "0s"
+        reduced.get_by_role("button", name="Inspect pixels").tap()
+        reduced.locator("#probe-surface").tap(position={"x": 125, "y": 75})
+        assert reduced.locator("#probe-color").inner_text().startswith("RGB ")
+        assert reduced.locator(".inspector").evaluate(
+            "(element) => element.offsetHeight <= element.ownerDocument.documentElement.clientHeight"
+        ), "Mobile inspector clips controls"
         mobile.screenshot(path=output / "ui-signal-mobile.png")
         mobile.close()
-        for n in args.labs:
+        for n in (() if args.visual_only else args.labs):
             button, marker = RUNS[n - 1]
             page.goto(f"{args.url}/lab-{n}")
             page.get_by_role("button", name=button).click()
@@ -100,7 +123,7 @@ def main():
                 )
             page.screenshot(path=output / f"ui-lab{n}.png", timeout=120000)
             print(f"Lab {n} verified in browser.", flush=True)
-        if 1 in args.labs:
+        if 1 in args.labs and not args.visual_only:
             page.goto(f"{args.url}/lab-1")
             # Upload via the browser file input, not by calling the processing module.
             data = cv2.imencode(".png", gray(demo()))[1].tobytes()

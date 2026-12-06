@@ -1,7 +1,8 @@
-:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f4efe4;background:#101110;--line:#3a3c37;--lime:#e8fa87;--mute:#b9bbb0}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f4efe4;background:#101510;--line:#3a3c37;--lime:#e8fa87;--mute:#b9bbb0}
 *{box-sizing:border-box}
 body{margin:0}
-button,input{font:inherit}
+button,input,select{font:inherit}
+select{border:1px solid var(--line);background:#232521;color:#f4efe4;border-radius:6px;padding:.28rem .4rem}
 button{cursor:pointer;background:#232521;color:#f4efe4;border:1px solid var(--line);border-radius:6px;padding:.48rem .7rem;font-size:.84rem}
 button:hover{border-color:var(--lime)}
 button[aria-pressed=true]{background:var(--lime);color:#101110;border-color:var(--lime);font-weight:700}
@@ -27,6 +28,16 @@ button[aria-pressed=true]{background:var(--lime);color:#101110;border-color:var(
 .divider b{position:absolute;top:50%;left:-16px;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:1px solid #f5efda;border-radius:50%;background:#131710;color:#fff3c6}
 #split{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .viewport:focus-within{outline:2px solid var(--lime);outline-offset:2px}
+#probe-surface{position:absolute;inset:0;cursor:crosshair;touch-action:pan-y}
+#probe-panel{position:absolute;bottom:8px;left:8px;display:flex;align-items:center;gap:.55rem;background:#111711f5;border:1px solid #819568;border-radius:6px;padding:5px 9px 5px 5px;pointer-events:none;max-width:calc(100% - 16px)}
+#magnifier{width:52px;height:52px;border:1px solid #bacd97;image-rendering:pixelated;flex:none}
+.probe-text{display:grid;gap:.12rem;font:.69rem/1.3 ui-monospace,monospace;color:#f2f4e4}
+#probe-color{color:#d8efaa}
+#reticle{position:absolute;width:20px;height:20px;border:1px solid #efffa6;box-shadow:0 0 0 1px #182004;transform:translate(-50%,-50%);pointer-events:none}
+#reticle::before,#reticle::after{content:"";position:absolute;background:#efffa6}
+#reticle::before{left:50%;top:-6px;width:1px;height:30px}
+#reticle::after{top:50%;left:-6px;width:30px;height:1px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sequence,.tools,.legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-top:8px}
 .sequence button{flex:1;min-width:60px}
 .tools label{display:flex;align-items:center;gap:5px;font-size:.8rem}

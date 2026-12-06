@@ -1,8 +1,8 @@
 [theme]
 base = "dark"
 primaryColor = "#E1EF83"
-backgroundColor = "#101110"
-secondaryBackgroundColor = "#20221C"
+backgroundColor = "#101510"
+secondaryBackgroundColor = "#20271F"
 textColor = "#F4EFE4"
 linkColor = "#E4EF9B"
 borderColor = "#41453A"
@@ -10,8 +10,8 @@ showWidgetBorder = true
 baseRadius = "0.65rem"
 
 [theme.sidebar]
-backgroundColor = "#161813"
-secondaryBackgroundColor = "#25291F"
+backgroundColor = "#131D16"
+secondaryBackgroundColor = "#253125"
 textColor = "#F4EFE4"
 primaryColor = "#E1EF83"
 linkColor = "#E4EF9B"

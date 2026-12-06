@@ -16,7 +16,7 @@ def icon(name):
     return f":material/{name}:"
 
 
-st.set_page_config(page_title="Signal Lab", page_icon=icon("graphic_eq"),
+st.set_page_config(page_title="Kvision", page_icon=icon("graphic_eq"),
                    layout="wide", initial_sidebar_state="auto")
 stylesheet = Path(__file__).with_name("assets") / "kvision.css"
 st.html(f"<style>{stylesheet.read_text(encoding='utf-8')}</style>")
@@ -25,13 +25,15 @@ st.html(f"<style>{stylesheet.read_text(encoding='utf-8')}</style>")
 def home():
     st.html("""
       <header class="signal-heading">
-        <span class="signal-course">CSST106 / PERCEPTION &amp; COMPUTER VISION</span>
-        <h1>Signal <em>Lab</em><span>.</span></h1>
+        <div class="signal-identity">
+          <span class="signal-course">CSST106 · Perception &amp; Computer Vision</span>
+          <h1>Kvision<span aria-hidden="true">.</span></h1>
+        </div>
         <div class="signal-deck">
-          <p>One street. Four ways to see it.</p>
+          <p>What does a machine see when it looks at a street?</p>
           <nav aria-label="Start an experiment">
-            <a href="/compare?replay=baseline" class="signal-primary" target="_self">Guided demo ↗</a>
-            <a href="#signal-labs" class="signal-secondary">Explore the labs ↓</a>
+            <a href="#signal-labs" class="signal-primary">Explore the labs ↓</a>
+            <a href="/compare?replay=baseline" class="signal-secondary" target="_self">Guided demo ↗</a>
           </nav>
         </div>
       </header>
@@ -39,8 +41,8 @@ def home():
     with st.container(key="signal-hero-console"):
         components.html(console.opening(), height=640, scrolling=True)
     st.caption("Street photograph: Ad Meskens / Wikimedia Commons / CC BY-SA 4.0. "
-               "The displayed layers are saved model and OpenCV outputs, not live inference.")
-    st.html('<div class="index-title" id="signal-labs"><h2>Lab index</h2><span>01 — 07</span></div>')
+               "The console compares saved OpenCV and model results.")
+    st.html('<div class="index-title" id="signal-labs"><h2>Seven experiments</h2><span>01 — 07</span></div>')
     rows = []
     replays = {2: "?replay=street", 6: "?replay=street", 7: "?replay=street"}
     for index, (name, objective) in enumerate(LABS, 1):
@@ -80,17 +82,17 @@ def lab_page(index):
     return show
 
 
-overview = st.Page(home, title="Signal Lab", icon=icon("graphic_eq"), default=True)
-guided = st.Page(guide, title="Two pipelines | Signal Lab", icon=icon("compare"), url_path="compare")
+overview = st.Page(home, title="Kvision", icon=icon("graphic_eq"), default=True)
+guided = st.Page(guide, title="Two pipelines | Kvision", icon=icon("compare"), url_path="compare")
 pages = [
-    st.Page(lab_page(index), title=f"{name} | Signal Lab", icon=icon(LAB_ICONS[index]),
+    st.Page(lab_page(index), title=f"{name} | Kvision", icon=icon(LAB_ICONS[index]),
             url_path=f"lab-{index + 1}")
     for index, (name, _) in enumerate(LABS)
 ]
 active_page = st.navigation([overview, guided, *pages], position="hidden")
 with st.sidebar:
     with st.container(key="kvision-brand"):
-        st.markdown(f"### {icon('graphic_eq')} Signal Lab")
+        st.markdown(f"### {icon('graphic_eq')} Kvision")
         st.caption("CSST106 / Computer Vision")
     st.page_link(overview, label="Image console", icon=icon("dashboard"), width="stretch")
     st.page_link(guided, label="Guided comparison", icon=icon("compare"), width="stretch")

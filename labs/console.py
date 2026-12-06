@@ -51,20 +51,26 @@ def inspector(payload, title):
 @lru_cache(maxsize=1)
 def opening(standalone=False):
     record = metadata("scene.json")
+    variants = [
+        {"label": f"{item['low']} / {item['high']}", "right": bundled(item["asset"]),
+         "status": f"Saved Canny · {item['edge_pixels']:,} edge pixels · Gaussian 3×3"}
+        for item in record["edge_presets"]
+    ]
+    semantic_legend = [["#%02x%02x%02x" % tuple(color), name.replace("__", "")]
+                       for _, name, color in record["semantic"]["classes"]]
     return inspector({
         "size": record["size"], "photo": bundled("scene.jpg"),
         **({"source": record["source"], "credit": record["credit"]} if standalone else {}),
         "stages": [
             {"name": "01 Photo", "after": "Photo", "status": "Saved input · 1120 × 630"},
-            {"name": "02 Edges", "after": "Edges", "status": "Saved Canny · 3×3 blur · 100/200",
-             "right": bundled("edge.png"), "position": 15, "sweep": True,
+            {"name": "02 Edges", "after": "Edges", "variants": variants, "defaultVariant": 1,
+             "position": 15, "sweep": True, "pixel": {"hit": "Canny edge", "empty": "Not a Canny edge"},
              "legend": [["#e0f472", "Canny edge pixels"]]},
             {"name": "03 Boxes", "after": "YOLO11n", "status": "Saved YOLO11n · confidence ≥ 0.25",
              "boxes": record["yolo"]["boxes"], "position": 0},
             {"name": "04 Mask", "after": "DeepLabV3", "status": "Saved DeepLabV3 · ResNet-50",
              "right": bundled("semantic.png"), "position": 15, "sweep": True,
-             "legend": [["#%02x%02x%02x" % tuple(color), name.replace("__", "")]
-                        for _, name, color in record["semantic"]["classes"]]},
+             "legend": semantic_legend, "pixel": {"colors": dict(semantic_legend), "empty": "background"}},
         ]
     }, "London street · scene 01")
 
@@ -84,7 +90,7 @@ def comparison(branches, settings):
     stages = [{
         "name": title, "after": "CLAHE", "position": 50,
         "left": encode(first[key]) if key else None, "right": encode(second[key]) if key else None,
-        "status": status, "legend": legend,
+        "status": status, "legend": legend, "pixel": {"colors": dict(legend)},
     } for title, key, status, legend in [
         ("Intensity", None, f"CLAHE {settings['clip']:g} · {settings['tiles']}×{settings['tiles']} tiles", []),
         ("Canny", "edge", f"Same Canny thresholds: {settings['low']}/{settings['high']}", [["#d7ed76", "Edge pixels"]]),

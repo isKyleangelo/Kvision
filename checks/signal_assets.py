@@ -26,7 +26,7 @@ def acquire():
     cache = Path(".cache/signal-bus.jpg")
     if not cache.is_file():
         cache.parent.mkdir(exist_ok=True)
-        with urlopen(Request(SOURCE, headers={"User-Agent": "SignalLabCoursework/1.0"}),
+        with urlopen(Request(SOURCE, headers={"User-Agent": "KvisionCoursework/1.0"}),
                      timeout=45) as response:
             cache.write_bytes(response.read(15 * 1024 * 1024))
     return cache
@@ -48,10 +48,29 @@ def thumbnails(folder, source, edges, detection, semantic):
         save(folder, f"thumb-{index}.jpg", thumb, [cv2.IMWRITE_JPEG_QUALITY, 86])
 
 
+def edge_presets(folder, source):
+    variants = []
+    for low, high in ((50, 100), (100, 200), (170, 260)):
+        _, _, edges = images.edges(source, low, high)
+        name = "edge.png" if low == 100 else f"edge-{low}-{high}.png"
+        save(folder, name, signal.color_mask(edges, (114, 244, 224)))
+        variants.append({"asset": name, "low": low, "high": high,
+                         "edge_pixels": int(np.count_nonzero(edges))})
+    return variants
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, help="Local copy of the attributed Commons original")
+    parser.add_argument("--edges-only", action="store_true", help="Refresh Canny presets without running models")
     args = parser.parse_args()
+    if args.edges_only:
+        path = signal.ASSETS / "scene.json"
+        metadata = json.loads(path.read_text(encoding="utf-8"))
+        metadata["edge_presets"] = edge_presets(signal.ASSETS, signal.scene())
+        path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        print(json.dumps(metadata["edge_presets"], indent=2))
+        return
     origin = args.source or acquire()
     source = images.decode(origin.read_bytes())
     # All detectors operate on this exact, centered 16:9 crop, not the original high-resolution file.
@@ -64,7 +83,7 @@ def main():
     save(folder, "scene.jpg", source, [cv2.IMWRITE_JPEG_QUALITY, 88])
     source = signal.scene()
     _, _, edges = images.edges(source, 100, 200)
-    save(folder, "edge.png", signal.color_mask(edges, (114, 244, 224)))
+    variants = edge_presets(folder, source)
     mask, classes = segmentation.semantic(source)
     alpha = np.where(mask.any(axis=2), 255, 0).astype(np.uint8)
     save(folder, "semantic.png", np.dstack((mask, alpha)))
@@ -76,6 +95,7 @@ def main():
         "original_sha256": hashlib.sha256(origin.read_bytes()).hexdigest(),
         "changes": "Centered 16:9 crop and resize; separate machine-vision layers",
         "canny": {"gaussian": 3, "low": 100, "high": 200, "edge_pixels": int(np.count_nonzero(edges))},
+        "edge_presets": variants,
         "yolo": {"weights": "yolo11n.pt", "confidence": .25, "inference_ms": forward, "boxes": boxes},
         "semantic": {"weights": "DeepLabV3 ResNet50 COCO_WITH_VOC_LABELS_V1", "classes": classes},
         "opencv": cv2.__version__,
